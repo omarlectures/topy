@@ -111,9 +111,16 @@
   <p class="hint">ملف APK لأجهزة أندرويد · التثبيت من الإعدادات لو ظهرت رسالة «مصادر غير معروفة»</p>
 
   <section class="card" aria-label="معلومات النسخة">
-    <div class="row"><span class="k">الإصدار</span><span class="v" id="ver">4.755</span></div>
-    <div class="row"><span class="k">حجم الملف</span><span class="v" id="size">32.7 ميجا</span></div>
-    <div class="row"><span class="k">آخر تحديث</span><span class="v" id="date">18 ديسمبر 2026</span></div>
+    <div class="row"><span class="k">الإصدار</span><span class="v" id="ver">…</span></div>
+    <div class="row"><span class="k">حجم الملف</span><span class="v" id="size">…</span></div>
+    <div class="row"><span class="k">آخر تحديث</span><span class="v" id="date">…</span></div>
+  </section>
+
+  <section class="card" id="notescard" aria-label="اللي اتغير في آخر نسخة" hidden>
+    <div class="row" style="display:block;text-align:start">
+      <div class="k" style="margin-bottom:6px">اللي اتغير في آخر نسخة</div>
+      <div id="notes" style="color:var(--text);font-size:14.5px;line-height:1.85;font-weight:400"></div>
+    </div>
   </section>
 
   <button class="refresh" id="rf" type="button" aria-label="تحديث معلومات النسخة">
@@ -153,6 +160,13 @@
     if (info.versionName) elVer.textContent = String(info.versionName);
     if (info.size) elSize.textContent = fmtSize(info.size);
     if (info.publishedAt) elDate.textContent = fmtDate(info.publishedAt);
+    var elNotes = document.getElementById("notes");
+    var elNotesCard = document.getElementById("notescard");
+    var noteText = info.notes == null ? "" : String(info.notes).trim();
+    if (elNotes && elNotesCard) {
+      if (noteText) { elNotes.textContent = noteText; elNotesCard.hidden = false; }
+      else { elNotes.textContent = ""; elNotesCard.hidden = true; }
+    }
     var held = info.hold === true || !info.downloadUrl && !info.url;
     if (held) {
       elDl.setAttribute("aria-disabled", "true");
@@ -160,7 +174,7 @@
       elDl.querySelector("span").textContent = "التنزيل متوقف مؤقتًا";
     } else {
       elDl.removeAttribute("aria-disabled");
-      elDl.setAttribute("href", API + "/api/app/download");
+      elDl.setAttribute("href", API + (info.downloadUrl || "/api/app/download"));
       elDl.querySelector("span").textContent = "نزّل التطبيق";
     }
   }
