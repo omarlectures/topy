@@ -85,6 +85,9 @@
   .refresh svg{width:15px;height:15px}
   .refresh.busy svg{animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  .notice{border-color:rgba(160,107,255,.45);background:linear-gradient(180deg,rgba(160,107,255,.14),rgba(160,107,255,.05))}
+  .notice .t{font-weight:800;font-size:15.5px;margin-bottom:6px}
+  .notice .d{color:var(--muted);font-size:14px;line-height:1.8}
   footer{margin-top:30px;color:#6E6690;font-size:12px;line-height:1.7}
   footer b{color:#8E85B4;font-weight:600}
   @media (min-width:520px){
@@ -109,6 +112,13 @@
     <span>نزّل التطبيق</span>
   </a>
   <p class="hint">ملف APK لأجهزة أندرويد · التثبيت من الإعدادات لو ظهرت رسالة «مصادر غير معروفة»</p>
+
+  <section class="card notice" id="notice" role="status" aria-live="polite" hidden>
+    <div class="row" style="display:block;text-align:start">
+      <div class="t">بنصلّح حاجة دلوقتي</div>
+      <div class="d">السيرفر مش راد للحظة. جرّب تاني بعد شوية — الصفحة هتحدّث نفسها لوحدها أول ما يرجع.</div>
+    </div>
+  </section>
 
   <section class="card" aria-label="معلومات النسخة">
     <div class="row"><span class="k">الإصدار</span><span class="v" id="ver">…</span></div>
@@ -142,6 +152,18 @@
   var elDate = document.getElementById("date");
   var elDl = document.getElementById("dl");
   var elRf = document.getElementById("rf");
+  var elNotice = document.getElementById("notice");
+  var retryTimer = null;
+  var tries = 0;
+  function showNotice(){
+    if (elNotice) elNotice.hidden = false;
+    if (elVer.textContent === "…") { elVer.textContent = "—"; elSize.textContent = "—"; elDate.textContent = "—"; }
+  }
+  function hideNotice(){
+    if (elNotice) elNotice.hidden = true;
+    tries = 0;
+    clearTimeout(retryTimer);
+  }
 
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
@@ -184,8 +206,12 @@
     if (!window.fetch) { done(); return; }
     fetch(API + "/api/app/latest", { cache: "no-store" })
       .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-      .then(function(d){ apply(d); done(); })
-      .catch(function(){ done(); });
+      .then(function(d){ apply(d); hideNotice(); done(); })
+      .catch(function(){
+        done();
+        showNotice();
+        if (tries < 6) { tries++; retryTimer = setTimeout(load, 25000); }
+      });
   }
 
   document.getElementById("yr").textContent = String(new Date().getFullYear());
